@@ -28,7 +28,7 @@ id_effect_cli = "=0.15.0"
 # roots its source at rust/tools so the path resolves.
 nix-store-core = { package = "id_vstore", version = "=0.3.1" }
 # The connection type; the same version nix-store-core's db opens.
-rusqlite = { version = "0.37", features = ["bundled"] }
+rusqlite = { version = "0.41", features = ["bundled"] }
 # `ssh <cache> nix-daemon --stdio` as a child process, its pipes handed to the
 # worker client; the child is shared behind tokio's mutex.
 tokio = { version = "1", features = ["process", "io-util", "sync"] }
