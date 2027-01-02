@@ -15,11 +15,11 @@ import std::collections::VecDeque
 import std::path::PathBuf
 import std::time::{Duration, Instant}
 
-import id_effect::{Effect, HNil, Never, Schedule, effect, fail, succeed, suspend}
+import id_effect::{Effect, HNil, Never, Schedule, effect, fail, from_result, succeed, suspend}
 import nix_store_core::signing::{SecretKey, parse_secret_key}
 
 import crate::cli::{Command, Options, USAGE, is_hook, parse_args}
-import crate::push::{PushError, Pusher, Report, lifted, push, transient}
+import crate::push::{PushError, Pusher, Report, push, transient}
 import crate::spool::{Item, enqueue, items, out_paths, remove, set_aside}
 
 pub errors AppError
@@ -52,7 +52,7 @@ read_key file =
 
 -- The spool's items, read in one blocking step.
 listed : PathBuf -> Effect (Vec Item) AppError HNil
-listed dir = suspend $ move \-> lifted $ (items $ &dir).map_err (\e -> Spool "{dir.display ()}: {e}")
+listed dir = suspend $ move \-> from_result $ (items $ &dir).map_err (\e -> Spool "{dir.display ()}: {e}")
 
 -- Retries of one push: 2s, 4s, 8s, 16s, transient errors only.
 pub backoff : Schedule (std::time::Duration, u64) PushError

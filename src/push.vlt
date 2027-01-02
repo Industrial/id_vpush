@@ -19,7 +19,7 @@
 
 import std::path::PathBuf
 
-import id_effect::{Concurrency, Effect, HNil, Pool, Scope, effect, fail, for_each_par, succeed, suspend}
+import id_effect::{Concurrency, Effect, HNil, Pool, Scope, effect, fail, for_each_par, from_result, succeed, suspend}
 import nix_store_core::db
 import nix_store_core::narinfo::NarInfo
 import nix_store_core::signing::SecretKey
@@ -66,12 +66,6 @@ pub data Pusher
   pub jobs usize
   pub db   String
 
--- An effect for a computed result: the planned failure stays typed.
-pub lifted : given <A: Send + 'static, E: Send + 'static> Result A E -> Effect A E HNil
-lifted r =
-  | r is Ok a  = succeed a
-  | r is Err e = fail e
-
 -- The closure of `roots` with each path's info. Roots that are no longer
 -- valid (collected since the build) are skipped.
 pub closure_infos : String -> Vec String -> Result (Vec NarInfo) PushError
@@ -87,7 +81,7 @@ closure_infos db_path roots =
   Ok out
 
 local_closure : String -> Vec String -> Effect (Vec NarInfo) PushError HNil
-local_closure db_path roots = suspend $ move \-> lifted $ closure_infos db_path roots
+local_closure db_path roots = suspend $ move \-> from_result $ closure_infos db_path roots
 
 -- A session closed with `scope`.
 session_in : Scope -> Link -> Effect Session PushError HNil
@@ -138,7 +132,7 @@ on_cache scope p closure = effect!
   let mode = mode_of(greeting.trusted, p.key.is_some());
   let wanted = prepared_all(mode, p.key.clone(), missing(closure.clone(), &valid));
   let uploaded = wanted.len();
-  let order = ~lifted(layers(wanted).map_err(PushError::Local));
+  let order = ~from_result(layers(wanted).map_err(PushError::Local));
   let jobs = p.jobs.min(width(&order)).max(1);
   let pool = ~session_pool(scope.clone(), p.link.clone(), jobs);
   let bytes = ~upload_all(pool, mode, jobs, order);
