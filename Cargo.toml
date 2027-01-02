@@ -1,6 +1,6 @@
 [package]
 name = "id_vpush"
-version = "0.1.0"
+version = "0.1.1"
 edition = "2024"
 authors = ["Industrial <tom.wieland@gmail.com>"]
 description = "Push locally built Nix store paths to the fleet's vcache host over the nix-daemon worker protocol (post-build-hook + spool daemon)"
